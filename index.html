@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>학원 지도·점검 체험</title>
 
+<!-- ✅ Google Analytics (반드시 head 안) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-P46WER5P7Y"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-P46WER5P7Y');
+</script>
+
 <style>
 body {
   margin: 0;
@@ -109,7 +118,6 @@ const cardsEl = document.getElementById("cards");
 function render() {
   let html = "";
 
-  /* 상황 카드 */
   html += `
     <div class="card">
       <h3>${scenario.title}</h3>
@@ -119,7 +127,6 @@ function render() {
     </div>
   `;
 
-  /* 질문 카드 */
   scenario.questions.forEach(q => {
     html += `
       <div class="card">
@@ -131,7 +138,6 @@ function render() {
     `;
   });
 
-  /* 만족도 카드 */
   html += `
     <div class="card">
       <h3>체험 만족도 조사</h3>
@@ -140,7 +146,6 @@ function render() {
     </div>
   `;
 
-  /* 영상 카드 */
   html += `
     <div class="card">
       <h3>추가 안내</h3>
@@ -165,6 +170,14 @@ function answer(btn) {
 }
 
 function finish(val) {
+  /* ✅ 체험 완료 이벤트 (완주율 측정) */
+  if (typeof gtag === "function") {
+    gtag('event', 'finish_scenario', {
+      event_category: 'engagement',
+      event_label: val
+    });
+  }
+
   alert("응답 감사합니다.\n선택한 만족도: " + val);
   next();
 }
@@ -182,3 +195,4 @@ render();
 
 </body>
 </html>
+
