@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학원 지도·점검 체험</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f2f4f8;
+}
+.wrapper {
+  max-width: 420px;
+  margin: auto;
+  height: 100vh;
+  overflow: hidden;
+}
+.cards {
+  display: flex;
+  height: 100%;
+  transition: transform 0.4s ease;
+}
+.card {
+  min-width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #fff;
+}
+.card img {
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  background: #fafafa;
+  font-size: 14px;
+  cursor: pointer;
+}
+.explain {
+  margin-top: 14px;
+  padding: 12px;
+  background: #eef2ff;
+  border-radius: 8px;
+  font-size: 13px;
+  display: none;
+}
+
+/* 영상 모달 */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 9999;
+}
+.modal.active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-box {
+  background: #fff;
+  width: 300px;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+.modal-box a {
+  display: block;
+  margin-top: 12px;
+  padding: 12px;
+  background: #f2f4f8;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+  <div class="cards" id="cards"></div>
+</div>
+
+<!-- 영상 모달 -->
+<div class="modal" id="videoModal">
+  <div class="modal-box">
+    <p>유튜브에서 안내 영상을 확인합니다.</p>
+    <a id="videoLink" target="_blank">▶ 영상 보러가기</a>
+    <button style="margin-top:12px" onclick="closeModal()">닫기</button>
+  </div>
+</div>
+
+<!-- 데이터 파일 -->
+<script src="data.js"></script>
+
+<script>
+let index = 0;
+const cardsEl = document.getElementById("cards");
+
+function render() {
+  let html = "";
+
+  /* 상황 카드 */
+  html += `
+    <div class="card">
+      <h3>${scenario.title}</h3>
+      ${scenario.situationImage ? `<img src="${scenario.situationImage}">` : ``}
+      <p>${scenario.situation}</p>
+      <button onclick="next()">다음</button>
+    </div>
+  `;
+
+  /* 질문 카드 */
+  scenario.questions.forEach(q => {
+    html += `
+      <div class="card">
+        <h3>${q.q}</h3>
+        ${q.image ? `<img src="${q.image}">` : ``}
+        ${q.options.map(opt => `<button onclick="answer(this)">${opt}</button>`).join("")}
+        <div class="explain">✔ ${q.explanation}</div>
+      </div>
+    `;
+  });
+
+  /* 만족도 카드 */
+  html += `
+    <div class="card">
+      <h3>체험 만족도 조사</h3>
+      <p>이번 체험 콘텐츠는 도움이 되었나요?</p>
+      ${scenario.satisfaction.map(s => `<button onclick="finish('${s}')">${s}</button>`).join("")}
+    </div>
+  `;
+
+  /* 영상 카드 */
+  html += `
+    <div class="card">
+      <h3>추가 안내</h3>
+      <p>관련 안내 영상을 확인해보세요.</p>
+      <button onclick="openModal()">📺 안내 영상 보기</button>
+    </div>
+  `;
+
+  cardsEl.innerHTML = html;
+  document.getElementById("videoLink").href = scenario.videoUrl;
+}
+
+function next() {
+  index++;
+  cardsEl.style.transform = `translateX(-${index * 100}%)`;
+}
+
+function answer(btn) {
+  const explain = btn.parentElement.querySelector(".explain");
+  explain.style.display = "block";
+  setTimeout(next, 1200);
+}
+
+function finish(val) {
+  alert("응답 감사합니다.\n선택한 만족도: " + val);
+  next();
+}
+
+function openModal() {
+  document.getElementById("videoModal").classList.add("active");
+}
+
+function closeModal() {
+  document.getElementById("videoModal").classList.remove("active");
+}
+
+render();
+</script>
+
+</body>
+</html>
